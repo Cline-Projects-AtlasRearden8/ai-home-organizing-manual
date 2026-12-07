@@ -1,0 +1,169 @@
+<h1>Privacy-First Home Inventory Management with Local AI</h1>
+<p><em>Keep track of everything you own without exposing your data to the cloud. No subscriptions, no API keys, no privacy trade-offs. Using local Ollama AI for inventory that works on hardware you already own.</em></p>
+<h2>Why Local AI for Home Inventory?</h2>
+<p>Traditional inventory solutions create three immediate problems:</p>
+<ol>
+<li><strong>Subscription trap</strong> - $5-10/month for apps that track your belongings, and you keep paying forever</li>
+<li><strong>Data exposure</strong> - Your valuable items, personal habits, and home layout stored on someone else's servers</li>
+<li><strong>Incomplete adoption</strong> - Too complex to enter every item, so you stop using it after 2 weeks</li>
+</ol>
+<p>This inventory system solves all three. It runs entirely locally with Ollama. You type items as you think of them - no structured forms, no forced categories. The local Llama model helps you search, summarize, and generate reports from your raw entries. Everything stays on your device.</p>
+<h2>Philosophy: Capture, Don't Perfection</h2>
+<p>You don't need to inventory everything at once. The system works on a "capture as you go" basis:</p>
+<ul>
+<li>Add items when you buy something new</li>
+<li>Note serial numbers when you come across them</li>
+<li>Tag items room-by-room as you walk through your home</li>
+<li>Use AI to search and summarize later</li>
+</ul>
+<p>Zero upfront work required. Zero data leaves your machine.</p>
+<h2>Getting Started</h2>
+<p>Ensure Ollama is running and a model is available:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Install Ollama if needed</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>https://ollama.com/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+
+<span class="c1"># Pull a model good for language tasks</span>
+ollama<span class="w"> </span>pull<span class="w"> </span>llama2
+
+<span class="c1"># Verify</span>
+ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"List the rooms in a typical family home"</span>
+</code></pre></div>
+
+<h2>Raw JSON Inventory Format</h2>
+<p>Entries are simple JSON objects, one per line, in a file called <code>inventory.json</code>. No required fields - just what you know:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="nt">"item"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MacBook Pro 14-inch"</span><span class="p">,</span><span class="w"> </span><span class="nt">"room"</span><span class="p">:</span><span class="w"> </span><span class="s2">"office"</span><span class="p">,</span><span class="w"> </span><span class="nt">"date_acquired"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2024-03-15, "</span><span class="kc">n</span><span class="err">o</span><span class="kc">tes</span><span class="s2">": "</span><span class="err">Work</span><span class="w"> </span><span class="err">lap</span><span class="kc">t</span><span class="err">op</span><span class="p">,</span><span class="w"> </span><span class="err">silver</span><span class="s2">"}</span>
+<span class="s2">{"</span><span class="err">i</span><span class="kc">te</span><span class="err">m</span><span class="s2">": "</span><span class="err">Dyso</span><span class="kc">n</span><span class="w"> </span><span class="err">V</span><span class="mi">15</span><span class="w"> </span><span class="err">vacuum</span><span class="s2">", "</span><span class="err">room</span><span class="s2">": "</span><span class="err">hallway</span><span class="s2">", "</span><span class="err">da</span><span class="kc">te</span><span class="err">_acquired</span><span class="s2">": "</span><span class="mi">2023-11-01</span><span class="s2">", "</span><span class="kc">n</span><span class="err">o</span><span class="kc">tes</span><span class="s2">": "</span><span class="err">Needs</span><span class="w"> </span><span class="kc">f</span><span class="err">il</span><span class="kc">ter</span><span class="w"> </span><span class="err">replaceme</span><span class="kc">nt</span><span class="s2">"}</span>
+<span class="s2">{"</span><span class="err">i</span><span class="kc">te</span><span class="err">m</span><span class="s2">": "</span><span class="err">Le</span><span class="w"> </span><span class="err">Creuse</span><span class="kc">t</span><span class="w"> </span><span class="err">Du</span><span class="kc">t</span><span class="err">ch</span><span class="w"> </span><span class="err">ove</span><span class="kc">n</span><span class="s2">", "</span><span class="err">room</span><span class="s2">": "</span><span class="err">ki</span><span class="kc">t</span><span class="err">che</span><span class="kc">n</span><span class="s2">", "</span><span class="err">da</span><span class="kc">te</span><span class="err">_acquired</span><span class="s2">": "</span><span class="mi">2022-06-12</span><span class="s2">", "</span><span class="kc">n</span><span class="err">o</span><span class="kc">tes</span><span class="s2">": "</span><span class="err">Family</span><span class="w"> </span><span class="err">cooki</span><span class="kc">n</span><span class="err">g</span><span class="p">,</span><span class="w"> </span><span class="err">e</span><span class="kc">na</span><span class="err">mel</span><span class="w"> </span><span class="err">chips</span><span class="w"> </span><span class="err">o</span><span class="kc">n</span><span class="w"> </span><span class="err">o</span><span class="kc">ne</span><span class="w"> </span><span class="err">side"}</span>
+</code></pre></div>
+
+<p>Each line is independent. Add as many or as few entries as you want, in any order. The system doesn't force you into categories you don't want.</p>
+<h2>AI-Powered Inventory Operations</h2>
+<p>Once you have entries in <code>inventory.json</code>, use local Llama for common tasks.</p>
+<h3>Search Your Inventory</h3>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"Search my inventory for all items in the kitchen room. List item name, date acquired, and notes for each match."</span>
+</code></pre></div>
+
+<h3>Generate a Homeowners Insurance Summary</h3>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"From this inventory, identify items that likely need homeowners insurance riders. Focus on electronics, jewelry, appliances, and musical instruments. List item name, approximate value range, and reason for rider recommendation. Be conservative with value estimates."</span>
+</code></pre></div>
+
+<h3>Find Items by Room</h3>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"List all items in the inventory that are tagged to the 'bedroom' room. Give me a count total at the end."</span>
+</code></pre></div>
+
+<h3>Calculate Total Estimated Value</h3>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"From this inventory, calculate a total estimated replacement value for all items. Provide the average value per item too. Be conservative - use replacement cost, not original purchase price where known."</span>
+</code></pre></div>
+
+<h3>Generate a Fire/Emergency Grab List</h3>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"From this inventory of a family of 4, identify the 10 most valuable items that should be grabbed first in a fire emergency. List item name and room location. Be practical - focus on items that are portable and irreplaceable vs sentimental-only items."</span>
+</code></pre></div>
+
+<h2>Adding Items to Your Inventory</h2>
+<p>Three ways to add entries:</p>
+<h3>1. Quick Capture (at computer)</h3>
+<p>Append a new line to <code>inventory.json</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s1">'{"item": "iPhone 15", "room": "bedroom", "date_acquired": "2024-09-22", "notes": "Primary phone, 128GB"} &gt;&gt; inventory.json'</span>
+</code></pre></div>
+
+<h3>2. Room-by-Room Walkthrough</h3>
+<p>Walk through your home and add one entry per item you want to track. Use the AI to help describe what you found:</p>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"I'm looking at my kitchen table. There's a centerpiece with 3 candles, a fruit bowl with 2 apples and 1 orange, a stack of 3 magazines from 2024, and a remote control. Help me write an inventory JSON line for the remote control only, keeping it brief."</span>
+</code></pre></div>
+
+<h3>3. Purchase Tracking</h3>
+<p>Whenever you buy something notable, add it immediately:</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s1">'{"item": "AirPods Pro 2", "room": "living_room", "date_acquired": "'</span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s1">'", "notes": "Wireless earbuds, noise cancellation"} &gt;&gt; inventory.json'</span>
+</code></pre></div>
+
+<h2>Generating Reports</h2>
+<h3>Simple Text Report</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>generate_inventory_report.py<span class="w"> </span>inventory.json<span class="w"> </span>&gt;<span class="w"> </span>inventory_text.txt
+</code></pre></div>
+
+<h3>JSON Report for Insurance</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>generate_insurance_report.py<span class="w"> </span>inventory.json<span class="w"> </span>&gt;<span class="w"> </span>insurance_summary.json
+</code></pre></div>
+
+<h3>AI-Enhanced Report</h3>
+<p>Run the inventory through Llama for a narrative summary:</p>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"Here is a home inventory in JSON format. Write a 2-paragraph narrative summary for a homeowner's insurance agent, highlighting the total count of items, the most valuable categories, and any notable gaps (like missing serial numbers or undervalued items). Keep it professional and concise."</span>
+</code></pre></div>
+
+<h2>Privacy Guarantees</h2>
+<p><strong>Every single aspect of this inventory system respects your privacy:</strong></p>
+<ul>
+<li><strong>Zero cloud upload</strong> - <code>inventory.json</code> lives entirely on your device</li>
+<li><strong>No API keys required</strong> - Ollama runs locally, no external services called</li>
+<li><strong>No account creation</strong> - Your data, your file, no registration needed</li>
+<li><strong>No analytics tracking</strong> - The Python scripts don't phone home, don't collect usage data</li>
+<li><strong>Secure disposal</strong> - Delete <code>inventory.json</code> anytime; the format is simple text you can read with any editor</li>
+</ul>
+<p>Your inventory, your rules. If you want to move it to a new device, just copy the JSON file. No export APIs, no conversion tools, no dependencies.</p>
+<h2>Maintenance Routine</h2>
+<h3>Quarterly AI Review</h3>
+<p>Every 3 months, run your inventory through Llama to catch things you may have missed:</p>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"Here is my home inventory JSON. Review and identify: (1) any items without a date_acquired that seem like they've been owned over a year, (2) any room with more than 15 items that might need better organization, (3) any items that might be duplicates across rooms, (4) one suggestion for items we could safely donate or sell. Keep suggestions practical and specific to a family of 4."</span>
+</code></pre></div>
+
+<h3>Annual Full Review</h3>
+<p>Once a year, ideally around tax time for insurance value documentation:</p>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"Annual review of this family of 4's home inventory. Identify items purchased this year, items no longer in our possession (sold/gifted/discarded), and estimate total value change for the year. Format output as a concise summary suitable for insurance adjustment discussion."</span>
+</code></pre></div>
+
+<h2>Troubleshooting</h2>
+<h3>"I have too many items to enter manually"</h3>
+<p>Start with just the valuable items: electronics, appliances, jewelry, musical instruments. Use the AI to help describe them. You can always add more later - the system accepts entries incrementally.</p>
+<h3>"The AI doesn't understand my item"</h3>
+<p>Be more specific in your JSON entry. Include more context in the <code>notes</code> field. The AI reads what you write - if you describe the item fully in your entry, the AI's searches and summaries will be more accurate.</p>
+<h3>"I want to search by multiple criteria"</h3>
+<p>The raw JSON format is flexible. You can add any fields you want: <code>{"item": "MacBook Pro", "room": "office", "purchase_price": 1999, "date_acquired": "2024-03-15", "condition": "like new", "serial_number": "C02PT12345"}</code>. Then tailor your Llama prompts to query whatever fields you've included.</p>
+<h3>"I'm worried I'll lose my inventory file"</h3>
+<p>The entire point is that it's simple JSON text. Copy <code>inventory.json</code> to:
+- A USB drive
+- Your cloud storage of choice (the file itself, not the system)
+- Email it to yourself
+- Print it to PDF</p>
+<p>The format is human-readable. Any text editor can open it. No proprietary software required to access your own data.</p>
+<h2>Extending the System</h2>
+<h3>Add Condition Tracking</h3>
+<p>Include a <code>condition</code> field in your entries:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="nt">"item"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Road bike"</span><span class="p">,</span><span class="w"> </span><span class="nt">"room"</span><span class="p">:</span><span class="w"> </span><span class="s2">"garage"</span><span class="p">,</span><span class="w"> </span><span class="nt">"date_acquired"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2023-06-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ride monthly, minor scratch on frame"</span><span class="p">,</span><span class="w"> </span><span class="nt">"condition"</span><span class="p">:</span><span class="w"> </span><span class="s2">"good"</span><span class="p">}</span>
+</code></pre></div>
+
+<p>Then search by condition:</p>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"From this inventory, list all items in 'fair' or 'poor' condition that might need repair or replacement soon."</span>
+</code></pre></div>
+
+<h3>Value Over Time</h3>
+<p>Track purchase price history:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="nt">"item"</span><span class="p">:</span><span class="w"> </span><span class="s2">"iPad Pro"</span><span class="p">,</span><span class="w"> </span><span class="nt">"room"</span><span class="p">:</span><span class="w"> </span><span class="s2">"living_room"</span><span class="p">,</span><span class="w"> </span><span class="nt">"purchase_price"</span><span class="p">:</span><span class="w"> </span><span class="mi">799</span><span class="p">,</span><span class="w"> </span><span class="nt">"purchase_date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2023-05-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"current_value"</span><span class="p">:</span><span class="w"> </span><span class="mi">550</span><span class="p">,</span><span class="w"> </span><span class="nt">"date_appraised"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2024-12-01"</span><span class="p">}</span>
+</code></pre></div>
+
+<p>Run annual AI analysis on value trends.</p>
+<h3>Integration with Insurance Software</h3>
+<p>The <code>generate_insurance_report.py</code> outputs JSON that can be imported by most home inventory software. The format is:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"total_items"</span><span class="p">:</span><span class="w"> </span><span class="mi">27</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"total_estimated_value"</span><span class="p">:</span><span class="w"> </span><span class="mi">8947</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"items_by_room"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"kitchen"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">"bedroom"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="nt">"living_room"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="nt">"office"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"hallway"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"garage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"high_value_items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="err">...</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"recommendations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"electronics rider recommended"</span><span class="p">,</span><span class="w"> </span><span class="s2">"jewelry appraised value may be outdated"</span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2>Conclusion</h2>
+<p>You now have a home inventory system that:</p>
+<ul>
+<li>✅ Costs nothing after Ollama installation</li>
+<li>✅ Works entirely offline - no cloud, no subscriptions</li>
+<li>✅ Accepts entries in plain English - no structured forms</li>
+<li>✅ Uses local AI to search, summarize, and generate reports</li>
+<li>✅ Protects your privacy completely (your data, your file)</li>
+<li>✅ Scales from 5 items to 500 - you decide what to track</li>
+<li>✅ Uses simple JSON format - readable by any editor, no special software</li>
+<li>✅ Gives you control - export, delete, or move anytime</li>
+</ul>
+<p>The hardest part is starting - just one item. The AI search and report features become more valuable as your inventory grows, but you get immediate value from day one with even a single entry.</p>
+<hr />
+<p><em>Part of the AI Home Organizing Manual by Asclepiad Dynamics, LLC. Copyright (c) 2026 Asdale Dynamics, LLC.</em></p>

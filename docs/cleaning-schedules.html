@@ -1,0 +1,159 @@
+<h1>Cleaning Schedules: Local AI-Powered Home Maintenance</h1>
+<p><em>Your complete guide to maintaining a clean home using local Ollama AI - no subscriptions, no cloud, no privacy concerns.</em></p>
+<h2>Why Local AI for Cleaning Schedules?</h2>
+<p>Traditional cleaning apps force you into three impossible choices:</p>
+<ol>
+<li><strong>Pay monthly</strong> - $5-15/month for apps that track your home data on someone else's servers</li>
+<li><strong>Expose your privacy</strong> - Let cloud services store floor plans, your family routines, and home habits</li>
+<li><strong>Use paper</strong> - Charts that get ignored, lost, or never updated</li>
+</ol>
+<p>This guide shows you how to build a fully offline cleaning schedule system using local Llama models via Ollama. Once Ollama is installed, everything runs on your hardware - laptop, desktop, or even a Raspberry Pi. No internet required after initial setup. No API keys. No recurring costs.</p>
+<h2>Getting Started with Ollama</h2>
+<p>If you don't already have Ollama installed:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># On macOS or Linux</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>https://ollama.com/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+
+<span class="c1"># Pull a model suitable for task planning</span>
+ollama<span class="w"> </span>pull<span class="w"> </span>llama2
+
+<span class="c1"># Verify it works</span>
+ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"List 5 common bathroom cleaning tasks"</span>
+</code></pre></div>
+
+<h2>How This System Works</h2>
+<p>The system uses local AI to:</p>
+<ol>
+<li><strong>Generate personalized schedules</strong> based on your actual home size, family composition, and available time</li>
+<li><strong>Adapt when life changes</strong> - new baby, work schedule shift, seasonal deep cleaning</li>
+<li><strong>Provide room-specific prompts</strong> that are actually useful (not generic "clean the house")</li>
+<li><strong>Track completion</strong> locally in simple JSON files you can read anywhere</li>
+</ol>
+<p>All processing happens on your device. The AI never sees your data leave your machine.</p>
+<h2>Step 1: Assess Your Household</h2>
+<p>Create a simple household profile JSON file. This is the only input the system needs:</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"family_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"children_ages"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"8"</span><span class="p">,</span><span class="w"> </span><span class="s2">"5"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"working_hours"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"parent1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9-5"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"parent2"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8-4"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"available_evenings"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"available_weekends"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"rooms"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"kitchen"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bathroom"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bedroom"</span><span class="p">,</span><span class="w"> </span><span class="s2">"living_room"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hallway"</span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Save this as <code>household_profile.json</code> in your project folder.</p>
+<h2>Step 2: Generate Your First Schedule</h2>
+<p>Run the Python generator that uses local Llama:</p>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>generate_schedule.py<span class="w"> </span>household_profile.json
+</code></pre></div>
+
+<p>What happens behind the scenes:</p>
+<ol>
+<li>The script reads your household profile</li>
+<li>It constructs a prompt for Llama2 with your specific constraints</li>
+<li>Llama runs locally on your machine and outputs a personalized weekly schedule</li>
+<li>The schedule is saved as <code>weekly_schedule.json</code> - readable, editable, portable</li>
+</ol>
+<h3>Example Output</h3>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"monday"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"parent1"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"kitchen_counter"</span><span class="p">,</span><span class="w"> </span><span class="s2">"table_wipe"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"parent2"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"bathroom_sink"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mirror"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"wednesday"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"parent1"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"living_room_vacuum"</span><span class="p">,</span><span class="w"> </span><span class="s2">"lamp_dust"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"parent2"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"kid1_room_tidy"</span><span class="p">,</span><span class="w"> </span><span class="s2">"kid2_room_tidy"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"saturday"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"parent1"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"floor_mop_kitchen"</span><span class="p">,</span><span class="w"> </span><span class="s2">"appliance_wipe"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"parent2"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"laundry_sort"</span><span class="p">,</span><span class="w"> </span><span class="s2">"linen_change"</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The schedule considers:
+- Which parent is available which evenings
+- Children's ages and ability to help
+- Realistic time blocks (15-30 min tasks)
+- Rotation so no one area gets neglected</p>
+<h2>Step 3: Customize and Iterate</h2>
+<p>The generated schedule is a starting point, not a prison. Edit <code>weekly_schedule.json</code> directly:</p>
+<ul>
+<li>Move tasks between days if evenings are too busy</li>
+<li>Add seasonal deep cleaning tasks in December or spring</li>
+<li>Adjust task duration based on what actually takes time</li>
+<li>Involve children with age-appropriate tasks</li>
+</ul>
+<h2>Step 4: Automated Reminders Without Cloud</h2>
+<p>Create a simple cron job or task scheduler entry that reads your current day's tasks:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example: Linux crontab entry for daily check</span>
+<span class="m">0</span><span class="w"> </span><span class="m">7</span><span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/path/to/ai-home-organizing-manual<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python3<span class="w"> </span>check_today.py<span class="w"> </span>&gt;&gt;<span class="w"> </span>cleaning_log.txt<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+</code></pre></div>
+
+<p><code>check_today.py</code> simply reads the current day from your schedule and outputs today's tasks to a text file you can check on your phone or fridge display.</p>
+<h2>Advanced: AI-Powered Task Breakdown</h2>
+<p>For larger tasks, use Llama to break them into manageable chunks:</p>
+<div class="codehilite"><pre><span></span><code>ollama<span class="w"> </span>run<span class="w"> </span>llama2<span class="w"> </span><span class="s2">"Break down 'deep clean kitchen' into 15-minute tasks with required supplies"</span>
+</code></pre></div>
+
+<p>Example output:</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">Clear</span><span class="w"> </span><span class="n">countertops</span><span class="w"> </span><span class="p">(</span><span class="mf">5</span><span class="w"> </span><span class="n">min</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Clear</span><span class="w"> </span><span class="n">everything</span><span class="w"> </span><span class="n">off</span><span class="w"> </span><span class="n">counters</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">Wipe</span><span class="w"> </span><span class="n">countertops</span><span class="w"> </span><span class="p">(</span><span class="mf">5</span><span class="w"> </span><span class="n">min</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Use</span><span class="w"> </span><span class="n">all</span><span class="o">-</span><span class="n">purpose</span><span class="w"> </span><span class="n">cleaner</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">Clean</span><span class="w"> </span><span class="n">stovetop</span><span class="w"> </span><span class="p">(</span><span class="mf">5</span><span class="w"> </span><span class="n">min</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="c1">Remove grates, wipe with degreaser</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">Wash</span><span class="w"> </span><span class="n">microwave</span><span class="w"> </span><span class="nb">int</span><span class="n">erior</span><span class="w"> </span><span class="p">(</span><span class="mf">5</span><span class="w"> </span><span class="n">min</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Heat</span><span class="w"> </span><span class="n">water</span><span class="w"> </span><span class="n">bowl</span><span class="p">,</span><span class="w"> </span><span class="n">wipe</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">Clean</span><span class="w"> </span><span class="nb">sin</span><span class="n">k</span><span class="w"> </span><span class="p">(</span><span class="mf">5</span><span class="w"> </span><span class="n">min</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Scrub</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">baking</span><span class="w"> </span><span class="n">soda</span>
+<span class="mf">6.</span><span class="w"> </span><span class="n">Mop</span><span class="w"> </span><span class="n">floor</span><span class="w"> </span><span class="p">(</span><span class="mf">10</span><span class="w"> </span><span class="n">min</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Use</span><span class="w"> </span><span class="n">Kitchen</span><span class="w"> </span><span class="n">floor</span><span class="w"> </span><span class="n">cleaner</span>
+</code></pre></div>
+
+<p>Run this anytime you're facing a large task, and Llama gives you a personalized breakdown based on your specific kitchen layout and supplies.</p>
+<h2>Seasonal Rotation System</h2>
+<p>Every 3 months, use Llama to suggest a seasonal rotation:</p>
+<div class="codehilite"><pre><span></span><code><span class="nv">ollama</span><span class="w"> </span><span class="nv">run</span><span class="w"> </span><span class="nv">llama2</span><span class="w"> </span><span class="s2">"Suggest 3 seasonal deep-cleaning tasks for winter based on a 2-story family home with 2 parents and 3 children ages 2, 5, 8"</span>
+</code></pre></div>
+
+<p>This keeps the system fresh without requiring you to think from scratch each season.</p>
+<h2>Troubleshooting Common Issues</h2>
+<h3>"The schedule feels too rigid"</h3>
+<p>Edit the household_profile.json available_evenings field. Even changing from 3 to 2 evenings makes a significant difference in daily load.</p>
+<h3>"Tasks keep getting postponed"</h3>
+<p>The system works best when you review Sunday evening and move tasks around rather than skipping them entirely. The JSON format makes this trivial - just drag and drop in your editor.</p>
+<h3>"I want more frequent small tasks instead of weekly deep cleaning"</h3>
+<p>Adjust the schedule generator prompt to output daily 10-minute tasks instead of weekly 30-minute ones. The prompt template is in <code>generate_schedule.py</code> - customize the "task_count_per_day" parameter.</p>
+<h3>"Ollama is too slow on my old laptop"</h3>
+<p>Use a smaller model: <code>ollama pull mistral</code> or <code>ollama pull phi</code>. These are faster for task-planning prompts while still giving good results.</p>
+<h2>Privacy and Data Security</h2>
+<p><strong>Everything stays on your device.</strong>:</p>
+<ul>
+<li><code>household_profile.json</code> lives on your laptop/desktop</li>
+<li><code>weekly_schedule.json</code> is your file, your data</li>
+<li>No information leaves your machine</li>
+<li>No accounts to create</li>
+<li>No terms of service to agree to</li>
+<li>Safe for families concerned about data profiling</li>
+</ul>
+<p>Your cleaning habits, family size, and home layout are yours alone.</p>
+<h2>Extending the System</h2>
+<p>The Python scripts in this repository are deliberately simple so you can modify them:</p>
+<ul>
+<li>Add a "task difficulty" rating system</li>
+<li>Integrate with your existing calendar app (export .ics format)</li>
+<li>Create a visual dashboard with Mermaid.js diagrams</li>
+<li>Add supply tracking - "running low on dish soap" prompts</li>
+</ul>
+<p>The only requirement is Ollama running locally. Beyond that, you're limited only by your creativity.</p>
+<h2>Conclusion</h2>
+<p>You now have a cleaning schedule system that:</p>
+<ul>
+<li>✅ Costs nothing after initial Ollama installation</li>
+<li>✅ Works entirely offline</li>
+<li>✅ Protects your family's privacy</li>
+<li>✅ Adapts to your actual life, not the other way around</li>
+<li>✅ Uses AI to take the "what should I clean today?" decision fatigue off your plate</li>
+<li>✅ Runs on hardware you already own</li>
+</ul>
+<p>The 20 minutes it takes to set this up saves you hours of decision-making, forgotten tasks, and money on subscription apps over the course of a year.</p>
+<hr />
+<p><em>Part of the AI Home Organizing Manual by Asclepiad Dynamics, LLC. Copyright (c) 2026 Asdale Dynamics, LLC.</em></p>
